@@ -4,56 +4,62 @@ import datetime
 
 st.markdown('''<style>
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
-
 * {font-family: 'Roboto', sans-serif;}
-
 [data-testid="stSidebar"] {background: #1a2942; border-right: 3px solid #0066cc;}
 [data-testid="stSidebar"] * {color: white !important;}
-[data-testid="stSidebar"] .stSelectbox label {color: #a0b4cc !important; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;}
-
-.stButton>button {background: #0066cc; color: white; border-radius: 4px; border: none; padding: 10px 25px; font-size: 14px; font-weight: 500; letter-spacing: 0.5px;}
+.stButton>button {background: #0066cc; color: white; border-radius: 4px; border: none; padding: 10px 25px; font-size: 14px; font-weight: 500;}
 .stButton>button:hover {background: #0052a3;}
-
 h1 {color: #1a2942; font-weight: 300; font-size: 28px; border-left: 4px solid #0066cc; padding-left: 15px; border-bottom: none;}
-h2 {color: #1a2942; font-weight: 400; font-size: 22px;}
-h3 {color: #0066cc; font-weight: 500; font-size: 18px;}
-
+h2 {color: #1a2942; font-weight: 400;}
+h3 {color: #0066cc; font-weight: 500;}
 div[data-testid="metric-container"] {background: #f8f9fa; border-radius: 4px; padding: 20px; border-top: 3px solid #0066cc; box-shadow: 0 2px 8px rgba(0,0,0,0.08);}
-div[data-testid="metric-container"] label {color: #666 !important; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;}
+div[data-testid="metric-container"] label {color: #666 !important; font-size: 12px; text-transform: uppercase;}
 div[data-testid="metric-container"] [data-testid="metric-value"] {color: #1a2942 !important; font-size: 32px; font-weight: 700;}
-
-.banniere {background: #1a2942; padding: 20px 30px; color: white; border-bottom: 3px solid #0066cc;}
 .card {background: white; border-radius: 4px; padding: 20px; border: 1px solid #e0e0e0; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 10px;}
 .footer {background: #1a2942; padding: 20px; color: #a0b4cc; text-align: center; margin-top: 40px; font-size: 13px;}
-.tag-disponible {background: #e8f5e9; color: #2e7d32; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 500;}
-.tag-indisponible {background: #ffebee; color: #c62828; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 500;}
-.recherche {background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 4px; padding: 10px;}
 </style>''', unsafe_allow_html=True)
 
-conn = sqlite3.connect("chu.db", check_same_thread=False)
+import os
+db_path = "chu.db"
+conn = sqlite3.connect(db_path, check_same_thread=False)
 c = conn.cursor()
+c.execute("CREATE TABLE IF NOT EXISTS specialites (id INTEGER PRIMARY KEY, nom TEXT, description TEXT)")
+c.execute("CREATE TABLE IF NOT EXISTS medecins (id INTEGER PRIMARY KEY, nom TEXT, specialite_id INTEGER, disponible INTEGER)")
+c.execute("CREATE TABLE IF NOT EXISTS rendez_vous (id INTEGER PRIMARY KEY, patient_nom TEXT, patient_tel TEXT, medecin_id INTEGER, date TEXT, heure TEXT)")
+if c.execute("SELECT COUNT(*) FROM specialites").fetchone()[0] == 0:
+    c.executemany("INSERT INTO specialites VALUES (?,?,?)", [
+        (1,"Cardiologie","Maladies du coeur et des vaisseaux sanguins"),
+        (2,"Pediatrie","Soins medicaux specialises pour les enfants"),
+        (3,"Neurologie","Maladies du cerveau et du systeme nerveux"),
+        (4,"Urgences","Prise en charge d urgence 24h/24 - 7j/7"),
+        (5,"Gynecologie","Sante de la femme et suivi de maternite"),
+        (6,"Radiologie","Imagerie medicale et diagnostic radiologique"),
+        (7,"Chirurgie","Interventions chirurgicales generales"),
+        (8,"Dermatologie","Maladies de la peau et des muqueuses"),
+        (9,"Ophtalmologie","Maladies des yeux et de la vision"),
+        (10,"Orthopedie","Maladies des os et des articulations"),
+        (11,"Pneumologie","Maladies des poumons et des voies respiratoires"),
+        (12,"Endocrinologie","Maladies hormonales et metaboliques")
+    ])
+    c.executemany("INSERT INTO medecins VALUES (?,?,?,?)", [
+        (1,"Dr. Ahmed Benali",1,1),(2,"Dr. Fatima Zohra",2,1),(3,"Dr. Karim Mansouri",3,1),
+        (4,"Dr. Salma Idrissi",5,1),(5,"Dr. Youssef Alami",6,1),(6,"Dr. Nadia Berrada",7,1),
+        (7,"Dr. Hassan Tazi",8,1),(8,"Dr. Meryem Alaoui",9,1),(9,"Dr. Omar Benjelloun",10,1),
+        (10,"Dr. Zineb Chraibi",11,1),(11,"Dr. Rachid Filali",12,1),(12,"Dr. Houda Bennis",4,1),
+        (13,"Dr. Khalid Amrani",1,1),(14,"Dr. Sanaa Lahlou",2,1),(15,"Dr. Tariq Moussaoui",3,0)
+    ])
+    conn.commit()
 
 st.set_page_config(page_title="CHU Mohammed VI - Oujda", page_icon="🏥", layout="wide")
 
-st.markdown('''<div class="banniere">
-<div style="display:flex; justify-content:space-between; align-items:center;">
-<div>
-<h2 style="color:white; margin:0; font-weight:300; font-size:22px;">🏥 CHU Mohammed VI — Oujda</h2>
-<p style="color:#a0b4cc; margin:4px 0 0 0; font-size:13px;">Centre Hospitalier Universitaire · Portail Patient</p>
-</div>
-<div style="text-align:right;">
-<p style="color:#a0b4cc; margin:0; font-size:13px;">📞 Urgences: <b style="color:white;">15</b></p>
-<p style="color:#a0b4cc; margin:0; font-size:13px;">🕐 Ouvert 24h/24</p>
-</div>
-</div>
-</div>''', unsafe_allow_html=True)
+st.markdown('<div style="background:#1a2942;padding:20px 30px;color:white;border-bottom:3px solid #0066cc;display:flex;justify-content:space-between;align-items:center;"><div><h2 style="color:white;margin:0;font-weight:300;font-size:22px;">🏥 CHU Mohammed VI — Oujda</h2><p style="color:#a0b4cc;margin:4px 0 0 0;font-size:13px;">Centre Hospitalier Universitaire · Portail Patient</p></div><div style="text-align:right;"><p style="color:#a0b4cc;margin:0;font-size:13px;">📞 Urgences: <b style="color:white;">15</b></p><p style="color:#a0b4cc;margin:0;font-size:13px;">🕐 Ouvert 24h/24</p></div></div>', unsafe_allow_html=True)
 
 st.sidebar.markdown("### 🏥 CHU Mohammed VI")
-st.sidebar.markdown("<p style='color:#a0b4cc; font-size:12px;'>PORTAIL PATIENT</p>", unsafe_allow_html=True)
+st.sidebar.markdown("<p style='color:#a0b4cc;font-size:12px;'>PORTAIL PATIENT</p>", unsafe_allow_html=True)
 st.sidebar.markdown("---")
-page = st.sidebar.selectbox("MENU", ["🏠 Accueil","🩺 Specialites","👨‍⚕️ Medecins","📅 Rendez-vous","🤖 Assistant","ℹ️ Informations"])
+page = st.sidebar.selectbox("MENU", ["🏠 Accueil","🩺 Specialites","👨 Medecins","📅 Rendez-vous","🤖 Assistant","ℹ️ Informations"])
 st.sidebar.markdown("---")
-st.sidebar.markdown("<p style='color:#a0b4cc; font-size:12px;'>CONTACT RAPIDE</p>", unsafe_allow_html=True)
+st.sidebar.markdown("<p style='color:#a0b4cc;font-size:12px;'>CONTACT RAPIDE</p>", unsafe_allow_html=True)
 st.sidebar.markdown("📞 036-XX-XX-XX")
 st.sidebar.markdown("🚨 Urgences: 15")
 st.sidebar.markdown("📧 contact@chu-oujda.ma")
@@ -61,99 +67,65 @@ st.sidebar.markdown("📧 contact@chu-oujda.ma")
 if page == "🏠 Accueil":
     st.markdown("<br>", unsafe_allow_html=True)
     st.title("Portail Patient")
-    st.markdown("<p style='color:#666; font-size:16px; margin-top:-10px;'>Bienvenue au Centre Hospitalier Universitaire Mohammed VI d'Oujda</p>", unsafe_allow_html=True)
+    st.markdown("<p style='color:#666;font-size:16px;margin-top:-10px;'>Bienvenue au Centre Hospitalier Universitaire Mohammed VI d Oujda</p>", unsafe_allow_html=True)
     st.markdown("<br>", unsafe_allow_html=True)
-    
     col1,col2,col3,col4 = st.columns(4)
-    col1.metric("Specialites", "12", "disponibles")
-    col2.metric("Medecins", "15", "experts")
-    col3.metric("Lits", "500+", "capacite")
-    col4.metric("Patients", "200+", "par jour")
-    
+    col1.metric("Specialites","12","disponibles")
+    col2.metric("Medecins","15","experts")
+    col3.metric("Lits","500+","capacite")
+    col4.metric("Patients","200+","par jour")
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("## Nos Services")
     col1,col2,col3 = st.columns(3)
     with col1:
-        st.markdown('''<div class="card">
-        <h3>🩺 Consultations</h3>
-        <p style="color:#666; font-size:14px;">Prenez rendez-vous avec nos specialistes rapidement et facilement en ligne.</p>
-        </div>''', unsafe_allow_html=True)
+        st.markdown('<div class="card"><h3>🩺 Consultations</h3><p style="color:#666;font-size:14px;">Prenez rendez-vous avec nos specialistes rapidement et facilement en ligne.</p></div>', unsafe_allow_html=True)
     with col2:
-        st.markdown('''<div class="card">
-        <h3>🚨 Urgences 24h/24</h3>
-        <p style="color:#666; font-size:14px;">Notre equipe d urgence est disponible 24h/24 et 7j/7 pour vous prendre en charge.</p>
-        </div>''', unsafe_allow_html=True)
+        st.markdown('<div class="card"><h3>🚨 Urgences 24h/24</h3><p style="color:#666;font-size:14px;">Notre equipe d urgence est disponible 24h/24 et 7j/7 pour vous prendre en charge.</p></div>', unsafe_allow_html=True)
     with col3:
-        st.markdown('''<div class="card">
-        <h3>📋 Suivi Medical</h3>
-        <p style="color:#666; font-size:14px;">Un suivi personnalise et rigoureux pour chaque patient du CHU.</p>
-        </div>''', unsafe_allow_html=True)
-    
+        st.markdown('<div class="card"><h3>📋 Suivi Medical</h3><p style="color:#666;font-size:14px;">Un suivi personnalise et rigoureux pour chaque patient du CHU.</p></div>', unsafe_allow_html=True)
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("## Temoignages")
     col1,col2,col3 = st.columns(3)
     with col1:
-        st.markdown('''<div class="card">
-        <p style="color:#0066cc;">★★★★★</p>
-        <p style="color:#444; font-size:14px; font-style:italic;">"Service excellent, personnel tres professionnel et attentionne."</p>
-        <p style="color:#999; font-size:13px;">— Fatima B.</p>
-        </div>''', unsafe_allow_html=True)
+        st.markdown('<div class="card"><p style="color:#0066cc;">★★★★★</p><p style="color:#444;font-size:14px;font-style:italic;">"Service excellent, personnel tres professionnel."</p><p style="color:#999;font-size:13px;">— Fatima B.</p></div>', unsafe_allow_html=True)
     with col2:
-        st.markdown('''<div class="card">
-        <p style="color:#0066cc;">★★★★★</p>
-        <p style="color:#444; font-size:14px; font-style:italic;">"Prise en charge rapide aux urgences. Je recommande vivement."</p>
-        <p style="color:#999; font-size:13px;">— Mohammed K.</p>
-        </div>''', unsafe_allow_html=True)
+        st.markdown('<div class="card"><p style="color:#0066cc;">★★★★★</p><p style="color:#444;font-size:14px;font-style:italic;">"Prise en charge rapide aux urgences. Je recommande vivement."</p><p style="color:#999;font-size:13px;">— Mohammed K.</p></div>', unsafe_allow_html=True)
     with col3:
-        st.markdown('''<div class="card">
-        <p style="color:#0066cc;">★★★★★</p>
-        <p style="color:#444; font-size:14px; font-style:italic;">"Les medecins sont tres competents. Mon suivi medical est parfait."</p>
-        <p style="color:#999; font-size:13px;">— Aicha R.</p>
-        </div>''', unsafe_allow_html=True)
-    
+        st.markdown('<div class="card"><p style="color:#0066cc;">★★★★★</p><p style="color:#444;font-size:14px;font-style:italic;">"Les medecins sont tres competents. Mon suivi est parfait."</p><p style="color:#999;font-size:13px;">— Aicha R.</p></div>', unsafe_allow_html=True)
     st.markdown('<div class="footer">© 2026 CHU Mohammed VI — Oujda · Tous droits reserves · contact@chu-oujda.ma</div>', unsafe_allow_html=True)
 
 elif page == "🩺 Specialites":
     st.markdown("<br>", unsafe_allow_html=True)
     st.title("Specialites Medicales")
-    st.markdown("<p style='color:#666;'>Decouvrez toutes les specialites disponibles au CHU Mohammed VI</p>", unsafe_allow_html=True)
     recherche = st.text_input("🔍 Rechercher une specialite")
     st.markdown("---")
     icons = ["❤️","👶","🧠","🚨","🌸","🔬","⚕️","🧴","👁️","🦴","🫁","⚗️"]
     for i,s in enumerate(c.execute("SELECT * FROM specialites").fetchall()):
-        if recherche.lower() in s[1].lower() or recherche == "":
+        if recherche.lower() in s[1].lower() or recherche=="":
             col1,col2 = st.columns([1,8])
             col1.markdown(f"## {icons[i]}")
             col2.markdown(f"**{s[1]}**")
-            col2.markdown(f"<p style='color:#666; font-size:14px;'>{s[2]}</p>", unsafe_allow_html=True)
+            col2.markdown(f"<p style='color:#666;font-size:14px;'>{s[2]}</p>", unsafe_allow_html=True)
             st.markdown("---")
 
-elif page == "👨‍⚕️ Medecins":
+elif page == "👨 Medecins":
     st.markdown("<br>", unsafe_allow_html=True)
     st.title("Notre Equipe Medicale")
-    st.markdown("<p style='color:#666;'>Des professionnels de sante a votre service</p>", unsafe_allow_html=True)
-    recherche = st.text_input("🔍 Rechercher un medecin ou une specialite")
+    recherche = st.text_input("🔍 Rechercher un medecin")
     st.markdown("<br>", unsafe_allow_html=True)
     avatars = ["👨‍⚕️","👩‍⚕️","👨‍⚕️","👩‍⚕️","👨‍⚕️","👩‍⚕️","👨‍⚕️","👩‍⚕️","👨‍⚕️","👩‍⚕️","👨‍⚕️","👩‍⚕️","👨‍⚕️","👩‍⚕️","👨‍⚕️"]
     bureaux = ["Bureau 101","Bureau 202","Bureau 303","Bureau 104","Bureau 205","Bureau 306","Bureau 107","Bureau 208","Bureau 309","Bureau 110","Bureau 211","Bureau 312","Bureau 113","Bureau 214","Bureau 315"]
-    medecins = c.execute("SELECT m.id, m.nom, s.nom, m.disponible FROM medecins m, specialites s WHERE m.specialite_id=s.id").fetchall()
-    col1, col2 = st.columns(2)
-    for i, m in enumerate(medecins):
-        if recherche.lower() in m[1].lower() or recherche.lower() in m[2].lower() or recherche == "":
-            dispo = "<span class='tag-disponible'>● Disponible</span>" if m[3]==1 else "<span class='tag-indisponible'>● Indisponible</span>"
-            with (col1 if i % 2 == 0 else col2):
-                st.markdown(f'''<div class="card">
-                <p style="font-size:24px; margin:0;">{avatars[i]}</p>
-                <p style="font-size:16px; font-weight:500; color:#1a2942; margin:5px 0;">{m[1]}</p>
-                <p style="font-size:13px; color:#0066cc; margin:0;">🏥 {m[2]}</p>
-                <p style="font-size:13px; color:#666; margin:3px 0;">🚪 {bureaux[i]}</p>
-                <p style="margin:8px 0 0 0;">{dispo}</p>
-                </div>''', unsafe_allow_html=True)
+    medecins = c.execute("SELECT m.id,m.nom,s.nom,m.disponible FROM medecins m,specialites s WHERE m.specialite_id=s.id").fetchall()
+    col1,col2 = st.columns(2)
+    for i,m in enumerate(medecins):
+        if recherche.lower() in m[1].lower() or recherche=="":
+            dispo = "<span style='background:#e8f5e9;color:#2e7d32;padding:4px 12px;border-radius:20px;font-size:13px;'>● Disponible</span>" if m[3]==1 else "<span style='background:#ffebee;color:#c62828;padding:4px 12px;border-radius:20px;font-size:13px;'>● Indisponible</span>"
+            with (col1 if i%2==0 else col2):
+                st.markdown(f'<div class="card"><p style="font-size:24px;margin:0;">{avatars[i]}</p><p style="font-size:16px;font-weight:500;color:#1a2942;margin:5px 0;">{m[1]}</p><p style="font-size:13px;color:#0066cc;margin:0;">🏥 {m[2]}</p><p style="font-size:13px;color:#666;margin:3px 0;">🚪 {bureaux[i]}</p><p style="margin:8px 0 0 0;">{dispo}</p></div>', unsafe_allow_html=True)
 
 elif page == "📅 Rendez-vous":
     st.markdown("<br>", unsafe_allow_html=True)
     st.title("Prise de Rendez-vous")
-    st.markdown("<p style='color:#666;'>Reservez votre consultation en quelques clics</p>", unsafe_allow_html=True)
     st.markdown("---")
     medecins = c.execute("SELECT id,nom FROM medecins WHERE disponible=1").fetchall()
     noms = {m[1]:m[0] for m in medecins}
@@ -178,7 +150,6 @@ elif page == "📅 Rendez-vous":
 elif page == "🤖 Assistant":
     st.markdown("<br>", unsafe_allow_html=True)
     st.title("Assistant Virtuel")
-    st.markdown("<p style='color:#666;'>Posez vos questions en francais</p>", unsafe_allow_html=True)
     st.markdown("---")
     question = st.text_input("Votre question")
     if st.button("Envoyer"):
@@ -206,21 +177,9 @@ elif page == "ℹ️ Informations":
     st.markdown("---")
     col1,col2 = st.columns(2)
     with col1:
-        st.markdown('''<div class="card">
-        <h3>📍 Adresse</h3>
-        <p style="color:#666; font-size:14px;">CHU Mohammed VI<br>Avenue de la Marche Verte<br>Oujda, Maroc</p>
-        </div>''', unsafe_allow_html=True)
-        st.markdown('''<div class="card">
-        <h3>🕐 Horaires</h3>
-        <p style="color:#666; font-size:14px;"><b>Consultations:</b> Lundi - Vendredi: 08h00 - 17h00<br><b>Urgences:</b> 24h/24 - 7j/7</p>
-        </div>''', unsafe_allow_html=True)
+        st.markdown('<div class="card"><h3>📍 Adresse</h3><p style="color:#666;font-size:14px;">CHU Mohammed VI<br>Avenue de la Marche Verte<br>Oujda, Maroc</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="card"><h3>🕐 Horaires</h3><p style="color:#666;font-size:14px;"><b>Consultations:</b> Lundi-Vendredi 08h00-17h00<br><b>Urgences:</b> 24h/24 - 7j/7</p></div>', unsafe_allow_html=True)
     with col2:
-        st.markdown('''<div class="card">
-        <h3>📞 Contacts</h3>
-        <p style="color:#666; font-size:14px;"><b>Accueil:</b> 036-XX-XX-XX<br><b>Urgences:</b> 15<br><b>Email:</b> contact@chu-oujda.ma</p>
-        </div>''', unsafe_allow_html=True)
-        st.markdown('''<div class="card">
-        <h3>🚗 Acces</h3>
-        <p style="color:#666; font-size:14px;">Bus: Lignes 3, 7, 12<br>Parking disponible sur place</p>
-        </div>''', unsafe_allow_html=True)
+        st.markdown('<div class="card"><h3>📞 Contacts</h3><p style="color:#666;font-size:14px;"><b>Accueil:</b> 036-XX-XX-XX<br><b>Urgences:</b> 15<br><b>Email:</b> contact@chu-oujda.ma</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="card"><h3>🚗 Acces</h3><p style="color:#666;font-size:14px;">Bus: Lignes 3, 7, 12<br>Parking disponible sur place</p></div>', unsafe_allow_html=True)
     st.markdown('<div class="footer">© 2026 CHU Mohammed VI — Oujda · Tous droits reserves · contact@chu-oujda.ma</div>', unsafe_allow_html=True)
