@@ -1,6 +1,13 @@
 import streamlit as st
 import sqlite3
 import datetime
+import unicodedata
+
+def normaliser(texte):
+    texte = texte.lower()
+    texte = unicodedata.normalize('NFD', texte)
+    texte = ''.join(c for c in texte if unicodedata.category(c) != 'Mn')
+    return texte
 
 st.markdown('''<style>
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
@@ -147,30 +154,6 @@ elif page == "📅 Rendez-vous":
         else:
             st.error("Veuillez remplir tous les champs.")
 
-elif page == "🤖 Assistant":
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.title("Assistant Virtuel")
-    st.markdown("---")
-    question = st.text_input("Votre question")
-    if st.button("Envoyer"):
-        q = question.lower()
-        if "rendez" in q or "rdv" in q:
-            st.info("Pour prendre un RDV, allez dans la section Rendez-vous.")
-        elif "urgence" in q:
-            st.error("Urgences ouvertes 24h/24 — Appelez le 15!")
-        elif "horaire" in q or "heure" in q:
-            st.info("Lundi-Vendredi: 08h00-17h00 | Urgences: 24h/24")
-        elif "medecin" in q or "docteur" in q:
-            st.info("Consultez la section Medecins pour voir nos praticiens.")
-        elif "adresse" in q:
-            st.info("CHU Mohammed VI, Avenue de la Marche Verte, Oujda, Maroc")
-        elif "telephone" in q or "contact" in q:
-            st.info("Accueil: 036-XX-XX-XX | Urgences: 15")
-        elif "specialite" in q:
-            st.info("Cardiologie, Pediatrie, Neurologie, Urgences, Gynecologie, Radiologie, Chirurgie, Dermatologie, Ophtalmologie, Orthopedie, Pneumologie, Endocrinologie")
-        else:
-            st.warning("Essayez: rendez-vous, urgences, horaires, medecin, adresse, specialite")
-
 elif page == "ℹ️ Informations":
     st.markdown("<br>", unsafe_allow_html=True)
     st.title("Informations Pratiques")
@@ -183,3 +166,34 @@ elif page == "ℹ️ Informations":
         st.markdown('<div class="card"><h3>📞 Contacts</h3><p style="color:#666;font-size:14px;"><b>Accueil:</b> 036-XX-XX-XX<br><b>Urgences:</b> 15<br><b>Email:</b> contact@chu-oujda.ma</p></div>', unsafe_allow_html=True)
         st.markdown('<div class="card"><h3>🚗 Acces</h3><p style="color:#666;font-size:14px;">Bus: Lignes 3, 7, 12<br>Parking disponible sur place</p></div>', unsafe_allow_html=True)
     st.markdown('<div class="footer">© 2026 CHU Mohammed VI — Oujda · Tous droits reserves · contact@chu-oujda.ma</div>', unsafe_allow_html=True)
+    elif page == "🤖 Assistant":
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.title("Assistant Virtuel")
+    st.markdown("---")
+    question = st.text_input("Votre question")
+    if st.button("Envoyer"):
+        if not question.strip():
+            st.warning("Veuillez taper une question.")
+        else:
+            q = normaliser(question)
+
+            if any(mot in q for mot in ["bonjour", "salut", "bonsoir", "hello", "salam"]):
+                st.info("Bonjour ! Comment puis-je vous aider ? (rendez-vous, urgences, horaires, medecins, adresse, specialites)")
+            elif any(mot in q for mot in ["rendez", "rdv", "reserv", "consultation"]):
+                st.info("Pour prendre un RDV, allez dans la section 📅 Rendez-vous.")
+            elif any(mot in q for mot in ["urgence", "urgent"]):
+                st.error("Urgences ouvertes 24h/24 — Appelez le 15!")
+            elif any(mot in q for mot in ["horaire", "heure", "ouvert", "ferme"]):
+                st.info("Lundi-Vendredi: 08h00-17h00 | Urgences: 24h/24")
+            elif any(mot in q for mot in ["medecin", "docteur", "specialiste", "praticien"]):
+                st.info("Consultez la section 👨 Medecins pour voir nos praticiens.")
+            elif any(mot in q for mot in ["adresse", "localisation", "ou se trouve", "situe"]):
+                st.info("CHU Mohammed VI, Avenue de la Marche Verte, Oujda, Maroc")
+            elif any(mot in q for mot in ["telephone", "contact", "numero", "appeler"]):
+                st.info("Accueil: 036-XX-XX-XX | Urgences: 15")
+            elif any(mot in q for mot in ["specialite", "cardiologie", "pediatrie", "neurologie", "gynecologie", "dermatologie"]):
+                st.info("Cardiologie, Pediatrie, Neurologie, Urgences, Gynecologie, Radiologie, Chirurgie, Dermatologie, Ophtalmologie, Orthopedie, Pneumologie, Endocrinologie")
+            elif any(mot in q for mot in ["merci"]):
+                st.info("Avec plaisir ! N'hesitez pas si vous avez d'autres questions.")
+            else:
+                st.warning("Je n'ai pas bien compris. Essayez: rendez-vous, urgences, horaires, medecin, adresse, specialite")
