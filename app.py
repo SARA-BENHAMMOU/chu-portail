@@ -3,12 +3,6 @@ import sqlite3
 import datetime
 import unicodedata
 
-def normaliser(texte):
-    texte = texte.lower()
-    texte = unicodedata.normalize('NFD', texte)
-    texte = ''.join(c for c in texte if unicodedata.category(c) != 'Mn')
-    return texte
-
 st.markdown('''<style>
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
 * {font-family: 'Roboto', sans-serif;}
@@ -26,34 +20,44 @@ div[data-testid="metric-container"] [data-testid="metric-value"] {color: #1a2942
 .footer {background: #1a2942; padding: 20px; color: #a0b4cc; text-align: center; margin-top: 40px; font-size: 13px;}
 </style>''', unsafe_allow_html=True)
 
-import os
+
+def normaliser(texte):
+    """Enleve les accents et met en minuscules pour que la comparaison
+    fonctionne peu importe comment l'utilisateur ecrit sa question."""
+    texte = texte.lower()
+    texte = unicodedata.normalize('NFD', texte)
+    texte = ''.join(c for c in texte if unicodedata.category(c) != 'Mn')
+    return texte
+
+
 db_path = "chu.db"
 conn = sqlite3.connect(db_path, check_same_thread=False)
 c = conn.cursor()
 c.execute("CREATE TABLE IF NOT EXISTS specialites (id INTEGER PRIMARY KEY, nom TEXT, description TEXT)")
 c.execute("CREATE TABLE IF NOT EXISTS medecins (id INTEGER PRIMARY KEY, nom TEXT, specialite_id INTEGER, disponible INTEGER)")
 c.execute("CREATE TABLE IF NOT EXISTS rendez_vous (id INTEGER PRIMARY KEY, patient_nom TEXT, patient_tel TEXT, medecin_id INTEGER, date TEXT, heure TEXT)")
+
 if c.execute("SELECT COUNT(*) FROM specialites").fetchone()[0] == 0:
     c.executemany("INSERT INTO specialites VALUES (?,?,?)", [
-        (1,"Cardiologie","Maladies du coeur et des vaisseaux sanguins"),
-        (2,"Pediatrie","Soins medicaux specialises pour les enfants"),
-        (3,"Neurologie","Maladies du cerveau et du systeme nerveux"),
-        (4,"Urgences","Prise en charge d urgence 24h/24 - 7j/7"),
-        (5,"Gynecologie","Sante de la femme et suivi de maternite"),
-        (6,"Radiologie","Imagerie medicale et diagnostic radiologique"),
-        (7,"Chirurgie","Interventions chirurgicales generales"),
-        (8,"Dermatologie","Maladies de la peau et des muqueuses"),
-        (9,"Ophtalmologie","Maladies des yeux et de la vision"),
-        (10,"Orthopedie","Maladies des os et des articulations"),
-        (11,"Pneumologie","Maladies des poumons et des voies respiratoires"),
-        (12,"Endocrinologie","Maladies hormonales et metaboliques")
+        (1, "Cardiologie", "Maladies du coeur et des vaisseaux sanguins"),
+        (2, "Pediatrie", "Soins medicaux specialises pour les enfants"),
+        (3, "Neurologie", "Maladies du cerveau et du systeme nerveux"),
+        (4, "Urgences", "Prise en charge d urgence 24h/24 - 7j/7"),
+        (5, "Gynecologie", "Sante de la femme et suivi de maternite"),
+        (6, "Radiologie", "Imagerie medicale et diagnostic radiologique"),
+        (7, "Chirurgie", "Interventions chirurgicales generales"),
+        (8, "Dermatologie", "Maladies de la peau et des muqueuses"),
+        (9, "Ophtalmologie", "Maladies des yeux et de la vision"),
+        (10, "Orthopedie", "Maladies des os et des articulations"),
+        (11, "Pneumologie", "Maladies des poumons et des voies respiratoires"),
+        (12, "Endocrinologie", "Maladies hormonales et metaboliques")
     ])
     c.executemany("INSERT INTO medecins VALUES (?,?,?,?)", [
-        (1,"Dr. Ahmed Benali",1,1),(2,"Dr. Fatima Zohra",2,1),(3,"Dr. Karim Mansouri",3,1),
-        (4,"Dr. Salma Idrissi",5,1),(5,"Dr. Youssef Alami",6,1),(6,"Dr. Nadia Berrada",7,1),
-        (7,"Dr. Hassan Tazi",8,1),(8,"Dr. Meryem Alaoui",9,1),(9,"Dr. Omar Benjelloun",10,1),
-        (10,"Dr. Zineb Chraibi",11,1),(11,"Dr. Rachid Filali",12,1),(12,"Dr. Houda Bennis",4,1),
-        (13,"Dr. Khalid Amrani",1,1),(14,"Dr. Sanaa Lahlou",2,1),(15,"Dr. Tariq Moussaoui",3,0)
+        (1, "Dr. Ahmed Benali", 1, 1), (2, "Dr. Fatima Zohra", 2, 1), (3, "Dr. Karim Mansouri", 3, 1),
+        (4, "Dr. Salma Idrissi", 5, 1), (5, "Dr. Youssef Alami", 6, 1), (6, "Dr. Nadia Berrada", 7, 1),
+        (7, "Dr. Hassan Tazi", 8, 1), (8, "Dr. Meryem Alaoui", 9, 1), (9, "Dr. Omar Benjelloun", 10, 1),
+        (10, "Dr. Zineb Chraibi", 11, 1), (11, "Dr. Rachid Filali", 12, 1), (12, "Dr. Houda Bennis", 4, 1),
+        (13, "Dr. Khalid Amrani", 1, 1), (14, "Dr. Sanaa Lahlou", 2, 1), (15, "Dr. Tariq Moussaoui", 3, 0)
     ])
     conn.commit()
 
@@ -64,7 +68,7 @@ st.markdown('<div style="background:#1a2942;padding:20px 30px;color:white;border
 st.sidebar.markdown("### 🏥 CHU Mohammed VI")
 st.sidebar.markdown("<p style='color:#a0b4cc;font-size:12px;'>PORTAIL PATIENT</p>", unsafe_allow_html=True)
 st.sidebar.markdown("---")
-page = st.sidebar.selectbox("MENU", ["🏠 Accueil","🩺 Specialites","👨 Medecins","📅 Rendez-vous","🤖 Assistant","ℹ️ Informations"])
+page = st.sidebar.selectbox("MENU", ["🏠 Accueil", "🩺 Specialites", "👨 Medecins", "📅 Rendez-vous", "🤖 Assistant", "ℹ️ Informations"])
 st.sidebar.markdown("---")
 st.sidebar.markdown("<p style='color:#a0b4cc;font-size:12px;'>CONTACT RAPIDE</p>", unsafe_allow_html=True)
 st.sidebar.markdown("📞 036-XX-XX-XX")
@@ -76,14 +80,14 @@ if page == "🏠 Accueil":
     st.title("Portail Patient")
     st.markdown("<p style='color:#666;font-size:16px;margin-top:-10px;'>Bienvenue au Centre Hospitalier Universitaire Mohammed VI d Oujda</p>", unsafe_allow_html=True)
     st.markdown("<br>", unsafe_allow_html=True)
-    col1,col2,col3,col4 = st.columns(4)
-    col1.metric("Specialites","12","disponibles")
-    col2.metric("Medecins","15","experts")
-    col3.metric("Lits","500+","capacite")
-    col4.metric("Patients","200+","par jour")
+    col1, col2, col3, col4 = st.columns(4)
+    col1.metric("Specialites", "12", "disponibles")
+    col2.metric("Medecins", "15", "experts")
+    col3.metric("Lits", "500+", "capacite")
+    col4.metric("Patients", "200+", "par jour")
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("## Nos Services")
-    col1,col2,col3 = st.columns(3)
+    col1, col2, col3 = st.columns(3)
     with col1:
         st.markdown('<div class="card"><h3>🩺 Consultations</h3><p style="color:#666;font-size:14px;">Prenez rendez-vous avec nos specialistes rapidement et facilement en ligne.</p></div>', unsafe_allow_html=True)
     with col2:
@@ -92,7 +96,7 @@ if page == "🏠 Accueil":
         st.markdown('<div class="card"><h3>📋 Suivi Medical</h3><p style="color:#666;font-size:14px;">Un suivi personnalise et rigoureux pour chaque patient du CHU.</p></div>', unsafe_allow_html=True)
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("## Temoignages")
-    col1,col2,col3 = st.columns(3)
+    col1, col2, col3 = st.columns(3)
     with col1:
         st.markdown('<div class="card"><p style="color:#0066cc;">★★★★★</p><p style="color:#444;font-size:14px;font-style:italic;">"Service excellent, personnel tres professionnel."</p><p style="color:#999;font-size:13px;">— Fatima B.</p></div>', unsafe_allow_html=True)
     with col2:
@@ -106,10 +110,10 @@ elif page == "🩺 Specialites":
     st.title("Specialites Medicales")
     recherche = st.text_input("🔍 Rechercher une specialite")
     st.markdown("---")
-    icons = ["❤️","👶","🧠","🚨","🌸","🔬","⚕️","🧴","👁️","🦴","🫁","⚗️"]
-    for i,s in enumerate(c.execute("SELECT * FROM specialites").fetchall()):
-        if recherche.lower() in s[1].lower() or recherche=="":
-            col1,col2 = st.columns([1,8])
+    icons = ["❤️", "👶", "🧠", "🚨", "🌸", "🔬", "⚕️", "🧴", "👁️", "🦴", "🫁", "⚗️"]
+    for i, s in enumerate(c.execute("SELECT * FROM specialites").fetchall()):
+        if recherche.lower() in s[1].lower() or recherche == "":
+            col1, col2 = st.columns([1, 8])
             col1.markdown(f"## {icons[i]}")
             col2.markdown(f"**{s[1]}**")
             col2.markdown(f"<p style='color:#666;font-size:14px;'>{s[2]}</p>", unsafe_allow_html=True)
@@ -120,14 +124,14 @@ elif page == "👨 Medecins":
     st.title("Notre Equipe Medicale")
     recherche = st.text_input("🔍 Rechercher un medecin")
     st.markdown("<br>", unsafe_allow_html=True)
-    avatars = ["👨‍⚕️","👩‍⚕️","👨‍⚕️","👩‍⚕️","👨‍⚕️","👩‍⚕️","👨‍⚕️","👩‍⚕️","👨‍⚕️","👩‍⚕️","👨‍⚕️","👩‍⚕️","👨‍⚕️","👩‍⚕️","👨‍⚕️"]
-    bureaux = ["Bureau 101","Bureau 202","Bureau 303","Bureau 104","Bureau 205","Bureau 306","Bureau 107","Bureau 208","Bureau 309","Bureau 110","Bureau 211","Bureau 312","Bureau 113","Bureau 214","Bureau 315"]
+    avatars = ["👨‍⚕️", "👩‍⚕️", "👨‍⚕️", "👩‍⚕️", "👨‍⚕️", "👩‍⚕️", "👨‍⚕️", "👩‍⚕️", "👨‍⚕️", "👩‍⚕️", "👨‍⚕️", "👩‍⚕️", "👨‍⚕️", "👩‍⚕️", "👨‍⚕️"]
+    bureaux = ["Bureau 101", "Bureau 202", "Bureau 303", "Bureau 104", "Bureau 205", "Bureau 306", "Bureau 107", "Bureau 208", "Bureau 309", "Bureau 110", "Bureau 211", "Bureau 312", "Bureau 113", "Bureau 214", "Bureau 315"]
     medecins = c.execute("SELECT m.id,m.nom,s.nom,m.disponible FROM medecins m,specialites s WHERE m.specialite_id=s.id").fetchall()
-    col1,col2 = st.columns(2)
-    for i,m in enumerate(medecins):
-        if recherche.lower() in m[1].lower() or recherche=="":
-            dispo = "<span style='background:#e8f5e9;color:#2e7d32;padding:4px 12px;border-radius:20px;font-size:13px;'>● Disponible</span>" if m[3]==1 else "<span style='background:#ffebee;color:#c62828;padding:4px 12px;border-radius:20px;font-size:13px;'>● Indisponible</span>"
-            with (col1 if i%2==0 else col2):
+    col1, col2 = st.columns(2)
+    for i, m in enumerate(medecins):
+        if recherche.lower() in m[1].lower() or recherche == "":
+            dispo = "<span style='background:#e8f5e9;color:#2e7d32;padding:4px 12px;border-radius:20px;font-size:13px;'>● Disponible</span>" if m[3] == 1 else "<span style='background:#ffebee;color:#c62828;padding:4px 12px;border-radius:20px;font-size:13px;'>● Indisponible</span>"
+            with (col1 if i % 2 == 0 else col2):
                 st.markdown(f'<div class="card"><p style="font-size:24px;margin:0;">{avatars[i]}</p><p style="font-size:16px;font-weight:500;color:#1a2942;margin:5px 0;">{m[1]}</p><p style="font-size:13px;color:#0066cc;margin:0;">🏥 {m[2]}</p><p style="font-size:13px;color:#666;margin:3px 0;">🚪 {bureaux[i]}</p><p style="margin:8px 0 0 0;">{dispo}</p></div>', unsafe_allow_html=True)
 
 elif page == "📅 Rendez-vous":
@@ -135,38 +139,26 @@ elif page == "📅 Rendez-vous":
     st.title("Prise de Rendez-vous")
     st.markdown("---")
     medecins = c.execute("SELECT id,nom FROM medecins WHERE disponible=1").fetchall()
-    noms = {m[1]:m[0] for m in medecins}
-    col1,col2 = st.columns(2)
+    noms = {m[1]: m[0] for m in medecins}
+    col1, col2 = st.columns(2)
     with col1:
         nom = st.text_input("Nom complet")
         tel = st.text_input("Telephone")
     with col2:
         med = st.selectbox("Medecin", list(noms.keys()))
-        heure = st.selectbox("Heure", ["09:00","10:00","11:00","14:00","15:00","16:00"])
+        heure = st.selectbox("Heure", ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00"])
     date = st.date_input("Date", min_value=datetime.date.today())
     st.markdown("<br>", unsafe_allow_html=True)
     if st.button("Confirmer le Rendez-vous"):
         if nom and tel:
-            c.execute("INSERT INTO rendez_vous VALUES (NULL,?,?,?,?,?)",(nom,tel,noms[med],str(date),heure))
+            c.execute("INSERT INTO rendez_vous VALUES (NULL,?,?,?,?,?)", (nom, tel, noms[med], str(date), heure))
             conn.commit()
-            st.success("✅ Rendez-vous confirme pour "+nom+" le "+str(date)+" a "+heure+" avec "+med)
+            st.success("✅ Rendez-vous confirme pour " + nom + " le " + str(date) + " a " + heure + " avec " + med)
             st.balloons()
         else:
             st.error("Veuillez remplir tous les champs.")
 
-elif page == "ℹ️ Informations":
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.title("Informations Pratiques")
-    st.markdown("---")
-    col1,col2 = st.columns(2)
-    with col1:
-        st.markdown('<div class="card"><h3>📍 Adresse</h3><p style="color:#666;font-size:14px;">CHU Mohammed VI<br>Avenue de la Marche Verte<br>Oujda, Maroc</p></div>', unsafe_allow_html=True)
-        st.markdown('<div class="card"><h3>🕐 Horaires</h3><p style="color:#666;font-size:14px;"><b>Consultations:</b> Lundi-Vendredi 08h00-17h00<br><b>Urgences:</b> 24h/24 - 7j/7</p></div>', unsafe_allow_html=True)
-    with col2:
-        st.markdown('<div class="card"><h3>📞 Contacts</h3><p style="color:#666;font-size:14px;"><b>Accueil:</b> 036-XX-XX-XX<br><b>Urgences:</b> 15<br><b>Email:</b> contact@chu-oujda.ma</p></div>', unsafe_allow_html=True)
-        st.markdown('<div class="card"><h3>🚗 Acces</h3><p style="color:#666;font-size:14px;">Bus: Lignes 3, 7, 12<br>Parking disponible sur place</p></div>', unsafe_allow_html=True)
-    st.markdown('<div class="footer">© 2026 CHU Mohammed VI — Oujda · Tous droits reserves · contact@chu-oujda.ma</div>', unsafe_allow_html=True)
-    elif page == "🤖 Assistant":
+elif page == "🤖 Assistant":
     st.markdown("<br>", unsafe_allow_html=True)
     st.title("Assistant Virtuel")
     st.markdown("---")
@@ -176,7 +168,6 @@ elif page == "ℹ️ Informations":
             st.warning("Veuillez taper une question.")
         else:
             q = normaliser(question)
-
             if any(mot in q for mot in ["bonjour", "salut", "bonsoir", "hello", "salam"]):
                 st.info("Bonjour ! Comment puis-je vous aider ? (rendez-vous, urgences, horaires, medecins, adresse, specialites)")
             elif any(mot in q for mot in ["rendez", "rdv", "reserv", "consultation"]):
@@ -187,7 +178,7 @@ elif page == "ℹ️ Informations":
                 st.info("Lundi-Vendredi: 08h00-17h00 | Urgences: 24h/24")
             elif any(mot in q for mot in ["medecin", "docteur", "specialiste", "praticien"]):
                 st.info("Consultez la section 👨 Medecins pour voir nos praticiens.")
-            elif any(mot in q for mot in ["adresse", "localisation", "ou se trouve", "situe"]):
+            elif any(mot in q for mot in ["adresse", "localisation", "situe"]):
                 st.info("CHU Mohammed VI, Avenue de la Marche Verte, Oujda, Maroc")
             elif any(mot in q for mot in ["telephone", "contact", "numero", "appeler"]):
                 st.info("Accueil: 036-XX-XX-XX | Urgences: 15")
@@ -197,3 +188,16 @@ elif page == "ℹ️ Informations":
                 st.info("Avec plaisir ! N'hesitez pas si vous avez d'autres questions.")
             else:
                 st.warning("Je n'ai pas bien compris. Essayez: rendez-vous, urgences, horaires, medecin, adresse, specialite")
+
+elif page == "ℹ️ Informations":
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.title("Informations Pratiques")
+    st.markdown("---")
+    col1, col2 = st.columns(2)
+    with col1:
+        st.markdown('<div class="card"><h3>📍 Adresse</h3><p style="color:#666;font-size:14px;">CHU Mohammed VI<br>Avenue de la Marche Verte<br>Oujda, Maroc</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="card"><h3>🕐 Horaires</h3><p style="color:#666;font-size:14px;"><b>Consultations:</b> Lundi-Vendredi 08h00-17h00<br><b>Urgences:</b> 24h/24 - 7j/7</p></div>', unsafe_allow_html=True)
+    with col2:
+        st.markdown('<div class="card"><h3>📞 Contacts</h3><p style="color:#666;font-size:14px;"><b>Accueil:</b> 036-XX-XX-XX<br><b>Urgences:</b> 15<br><b>Email:</b> contact@chu-oujda.ma</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="card"><h3>🚗 Acces</h3><p style="color:#666;font-size:14px;">Bus: Lignes 3, 7, 12<br>Parking disponible sur place</p></div>', unsafe_allow_html=True)
+    st.markdown('<div class="footer">© 2026 CHU Mohammed VI — Oujda · Tous droits reserves · contact@chu-oujda.ma</div>', unsafe_allow_html=True)
