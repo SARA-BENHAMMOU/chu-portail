@@ -37,29 +37,30 @@ c.execute("CREATE TABLE IF NOT EXISTS specialites (id INTEGER PRIMARY KEY, nom T
 c.execute("CREATE TABLE IF NOT EXISTS medecins (id INTEGER PRIMARY KEY, nom TEXT, specialite_id INTEGER, disponible INTEGER)")
 c.execute("CREATE TABLE IF NOT EXISTS rendez_vous (id INTEGER PRIMARY KEY, patient_nom TEXT, patient_tel TEXT, medecin_id INTEGER, date TEXT, heure TEXT)")
 
-if c.execute("SELECT COUNT(*) FROM specialites").fetchone()[0] == 0:
-    c.executemany("INSERT INTO specialites VALUES (?,?,?)", [
-        (1, "Cardiologie", "Maladies du cœur et des vaisseaux sanguins"),
-        (2, "Pédiatrie", "Soins médicaux spécialisés pour les enfants"),
-        (3, "Neurologie", "Maladies du cerveau et du système nerveux"),
-        (4, "Urgences", "Prise en charge d'urgence 24h/24 - 7j/7"),
-        (5, "Gynécologie", "Santé de la femme et suivi de maternité"),
-        (6, "Radiologie", "Imagerie médicale et diagnostic radiologique"),
-        (7, "Chirurgie", "Interventions chirurgicales générales"),
-        (8, "Dermatologie", "Maladies de la peau et des muqueuses"),
-        (9, "Ophtalmologie", "Maladies des yeux et de la vision"),
-        (10, "Orthopédie", "Maladies des os et des articulations"),
-        (11, "Pneumologie", "Maladies des poumons et des voies respiratoires"),
-        (12, "Endocrinologie", "Maladies hormonales et métaboliques")
-    ])
-    c.executemany("INSERT INTO medecins VALUES (?,?,?,?)", [
-        (1, "Dr. Ahmed Benali", 1, 1), (2, "Dr. Fatima Zohra", 2, 1), (3, "Dr. Karim Mansouri", 3, 1),
-        (4, "Dr. Salma Idrissi", 5, 1), (5, "Dr. Youssef Alami", 6, 1), (6, "Dr. Nadia Berrada", 7, 1),
-        (7, "Dr. Hassan Tazi", 8, 1), (8, "Dr. Meryem Alaoui", 9, 1), (9, "Dr. Omar Benjelloun", 10, 1),
-        (10, "Dr. Zineb Chraibi", 11, 1), (11, "Dr. Rachid Filali", 12, 1), (12, "Dr. Houda Bennis", 4, 1),
-        (13, "Dr. Khalid Amrani", 1, 1), (14, "Dr. Sanaa Lahlou", 2, 1), (15, "Dr. Tariq Moussaoui", 3, 0)
-    ])
-    conn.commit()
+# INSERT OR REPLACE : ecrase les anciennes donnees (ex: sans accents) par les nouvelles
+# a chaque demarrage, plutot que de les inserer une seule fois puis ne plus y toucher.
+c.executemany("INSERT OR REPLACE INTO specialites VALUES (?,?,?)", [
+    (1, "Cardiologie", "Maladies du cœur et des vaisseaux sanguins"),
+    (2, "Pédiatrie", "Soins médicaux spécialisés pour les enfants"),
+    (3, "Neurologie", "Maladies du cerveau et du système nerveux"),
+    (4, "Urgences", "Prise en charge d'urgence 24h/24 - 7j/7"),
+    (5, "Gynécologie", "Santé de la femme et suivi de maternité"),
+    (6, "Radiologie", "Imagerie médicale et diagnostic radiologique"),
+    (7, "Chirurgie", "Interventions chirurgicales générales"),
+    (8, "Dermatologie", "Maladies de la peau et des muqueuses"),
+    (9, "Ophtalmologie", "Maladies des yeux et de la vision"),
+    (10, "Orthopédie", "Maladies des os et des articulations"),
+    (11, "Pneumologie", "Maladies des poumons et des voies respiratoires"),
+    (12, "Endocrinologie", "Maladies hormonales et métaboliques")
+])
+c.executemany("INSERT OR REPLACE INTO medecins VALUES (?,?,?,?)", [
+    (1, "Dr. Ahmed Benali", 1, 1), (2, "Dr. Fatima Zohra", 2, 1), (3, "Dr. Karim Mansouri", 3, 1),
+    (4, "Dr. Salma Idrissi", 5, 1), (5, "Dr. Youssef Alami", 6, 1), (6, "Dr. Nadia Berrada", 7, 1),
+    (7, "Dr. Hassan Tazi", 8, 1), (8, "Dr. Meryem Alaoui", 9, 1), (9, "Dr. Omar Benjelloun", 10, 1),
+    (10, "Dr. Zineb Chraibi", 11, 1), (11, "Dr. Rachid Filali", 12, 1), (12, "Dr. Houda Bennis", 4, 1),
+    (13, "Dr. Khalid Amrani", 1, 1), (14, "Dr. Sanaa Lahlou", 2, 1), (15, "Dr. Tariq Moussaoui", 3, 0)
+])
+conn.commit()
 
 st.set_page_config(page_title="CHU Mohammed VI - Oujda", page_icon="🏥", layout="wide")
 
