@@ -139,19 +139,38 @@ elif page == "📅 Rendez-vous":
     st.markdown("<br>", unsafe_allow_html=True)
     st.title("Prise de Rendez-vous")
     st.markdown("---")
-    medecins = c.execute("SELECT id,nom FROM medecins WHERE disponible=1").fetchall()
+
+    specialites_liste = ["Toutes les spécialités"] + [s[0] for s in c.execute("SELECT nom FROM specialites ORDER BY nom").fetchall()]
+    specialite_choisie = st.selectbox("Spécialité", specialites_liste)
+
+    if specialite_choisie == "Toutes les spécialités":
+        medecins = c.execute("SELECT id,nom FROM medecins WHERE disponible=1").fetchall()
+    else:
+        medecins = c.execute(
+            "SELECT m.id, m.nom FROM medecins m, specialites s "
+            "WHERE m.specialite_id = s.id AND s.nom = ? AND m.disponible = 1",
+            (specialite_choisie,)
+        ).fetchall()
+
     noms = {m[1]: m[0] for m in medecins}
+
     col1, col2 = st.columns(2)
     with col1:
         nom = st.text_input("Nom complet")
         tel = st.text_input("Téléphone")
     with col2:
-        med = st.selectbox("Médecin", list(noms.keys()))
+        if noms:
+            med = st.selectbox("Médecin", list(noms.keys()))
+        else:
+            med = None
+            st.warning("Aucun médecin disponible pour cette spécialité.")
         heure = st.selectbox("Heure", ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00"])
     date = st.date_input("Date", min_value=datetime.date.today())
     st.markdown("<br>", unsafe_allow_html=True)
     if st.button("Confirmer le Rendez-vous"):
-        if nom and tel:
+        if not med:
+            st.error("Veuillez choisir une spécialité qui a un médecin disponible.")
+        elif nom and tel:
             c.execute("INSERT INTO rendez_vous VALUES (NULL,?,?,?,?,?)", (nom, tel, noms[med], str(date), heure))
             conn.commit()
             st.success("✅ Rendez-vous confirmé pour " + nom + " le " + str(date) + " à " + heure + " avec " + med)
